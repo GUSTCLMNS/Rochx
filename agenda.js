@@ -22,18 +22,23 @@ F.mas.onclick=()=>{modo(zona.hidden);if(!zona.hidden)F.nom.focus()};
 const msg=form.querySelector('p'),lista=el('div'),libre=el('form');
 libre.innerHTML='<b>Horarios de cada día (separa con comas; vacío = cerrado)</b><label>Lunes<input name="h1"></label><label>Martes<input name="h2"></label><label>Miércoles<input name="h3"></label><label>Jueves<input name="h4"></label><label>Viernes<input name="h5"></label><label>Sábado<input name="h6"></label><button type="button" name="guardarH">Guardar horarios</button><label>Desde el día<input name="desde" type="date"></label><button class="lleno">Compartir espacios disponibles</button><p class="aviso"></p>';
 const L=libre.elements,DIAS=[1,2,3,4,5,6];
-const limpiar=t=>t.split(',').map(h=>h.trim()).filter(Boolean).map(h=>h.padStart(5,'0'));
+const limpiar=t=>t.split(',').map(h=>h.trim()).filter(Boolean).map(h=>tarde(h.padStart(5,'0'))).sort();
 const valida=h=>/^([01]\d|2[0-3]):[0-5]\d$/.test(h);
 const horario=n=>(d.horarios||{})[n]??(d.horas||'09:00, 11:00, 13:00, 15:00, 17:00');
-const guardarHorarios=()=>{const o={};for(const n of DIAS){const l=limpiar(L['h'+n].value);if(!l.every(valida))return false;o[n]=l.sort().join(', ')}d.horarios=o;guardar();return true};
-const MAL='Escribe las horas en formato de 24 horas, como 09:00, 14:00.';
+const guardarHorarios=()=>{const o={};for(const n of DIAS){const l=L['h'+n].value.split(',').filter(t=>t.trim()).map(de12);if(!l.every(valida))return false;o[n]=l.sort().join(', ')}d.horarios=o;guardar();return true};
+const MAL='Escribe las horas así: 9, 11, 1, 3:30.';
+const regla=n=>n>12?n:(n===12||n<=7)?(n%12)+12:n;
+const de12=t=>{const m=t.toLowerCase().replace(/[\s.]/g,'').match(/^(\d{1,2})(?::([0-5]\d))?([ap]m)?$/);if(!m||m[1]<1||m[1]>23||(m[3]&&m[1]>12))return'';
+  const n=Number(m[1]),h=m[3]?n%12+(m[3]==='pm'?12:0):regla(n);return String(h).padStart(2,'0')+':'+(m[2]||'00')};
+const corta=h=>{const[n,m]=h.split(':'),c=(n%12||12)+':'+m;return de12(c)===h?c:h12(h)};
+const tarde=h=>h<'07:00'?String(Number(h.slice(0,2))+12)+h.slice(2):h;
 L.guardarH.onclick=()=>libre.querySelector('p').textContent=guardarHorarios()?'Horarios guardados.':MAL;
 v.append(el('h2','','Agendar'),form,el('h2','','Citas'),lista,el('h2','','Espacios disponibles'),libre);
 const avisos=()=>window.Android&&Android.agenda&&Android.agenda(JSON.stringify(A().filter(x=>!x.estado&&de(x.cid)).map(x=>({f:x.fecha,h:x.hora,t:h12(x.hora),n:de(x.cid).nombre}))));
 const cambio=()=>{guardar();avisos();agenda()};
 function agenda(){
   const sel=F.cid.value;F.cid.replaceChildren(...d.c.map(c=>new Option(c.nombre,c.id)));if(sel)F.cid.value=sel;
-  if(!libre.contains(document.activeElement))for(const n of DIAS)L['h'+n].value=horario(n);
+  if(!libre.contains(document.activeElement))for(const n of DIAS)L['h'+n].value=limpiar(horario(n)).map(corta).join(', ');
   const ahora=new Date(),lim=new Date(Date.now()-30*864e5).toLocaleDateString('sv');
   lista.replaceChildren(...A().filter(x=>de(x.cid)&&x.fecha>=lim).sort((p,q)=>(p.fecha+p.hora).localeCompare(q.fecha+q.hora)).map(x=>{
     const c=de(x.cid),paso=new Date(x.fecha+'T'+x.hora)<ahora,e=caja('caja',el('b','',`${c.nombre} · ${h12(x.hora)}`),el('div','',`${dia(x.fecha)} · ${x.serv}`));
