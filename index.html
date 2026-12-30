@@ -109,6 +109,26 @@ main{padding-bottom:120px}
 #casa{bottom:calc(16px + env(safe-area-inset-bottom,0px))}#velo button{bottom:calc(21px + env(safe-area-inset-bottom,0px))}
 input,select,textarea{font-size:16px!important}
 #hoja{position:fixed;inset:0;z-index:30;background:#000a;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:30px}#hoja button{background:var(--crema)}
+.vidrio,.caja,.puesto,.prod,.bento .ficha,#v-agendar form,#velo button,#casa,#borra{background:linear-gradient(135deg,#ffffff66,#f3dfa833 45%,#ffffff1f);backdrop-filter:blur(14px) saturate(1.8);border:1px solid #ffffff8c;box-shadow:inset 1px 1px 1px #fff9,inset -1px -1px 2px #b8913f55,0 8px 24px #0002}
+:root[data-theme=dark] :is(.vidrio,.caja,.puesto,.prod,.ficha,#v-agendar form,#velo button,#casa,#borra){background:linear-gradient(135deg,#ffffff26,#c9a44e1a 45%,#ffffff0a);border-color:#ffffff33;box-shadow:inset 1px 1px 1px #fff4,0 8px 24px #0006}
+#velo{background:linear-gradient(160deg,#ffffff1f,#0007);backdrop-filter:blur(8px) saturate(1.8)}
+#v-agendar form{border-radius:22px;padding:16px;display:grid;gap:10px}
+body{font-size:1rem!important}
+.color label,.color small,.color .aviso,.color .caja div,.color .caja b,.color #split div,.color input[name^=h],.color input[type=time],.color .cuenta{color:var(--sec)!important}
+.ico{width:48px;height:48px;border-radius:50%;padding:11px;flex:none}.ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lupa{display:block;margin-left:auto}#busca{border-radius:99px;padding:4px 8px;margin-top:8px}#busca input{border:0;background:none;margin:0}
+#lista{display:flex!important;gap:0!important;overflow-x:auto;scroll-snap-type:x mandatory;padding:30px calc(50% - 56px) 44px!important;position:relative}
+#lista button{flex:0 0 112px;scroll-snap-align:center;background:none!important;border:0!important;box-shadow:none!important;animation:none!important;margin:0 -6px;transform-origin:50% 100%;transition:transform .15s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#lista button[hidden]{display:none}
+#borra{position:fixed;inset:auto 24px 35%;z-index:25;border-radius:26px;padding:20px;display:grid;gap:14px;justify-items:center;text-align:center;background-color:var(--crema)}
+.zafacon{background:#d6323f;color:#fff;border:0;width:64px;height:64px;padding:17px}
+#luz{position:fixed;left:50%;top:45%;width:110px;height:110px;margin:-55px;border-radius:50%;padding:28px;z-index:28;color:var(--rosa);pointer-events:none}#luz svg{fill:none;stroke:currentColor;stroke-width:1.6}
+.wipe::view-transition-old(root){animation:none}.wipe::view-transition-new(root){animation:wipe .7s ease-in-out}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.tonos{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.tonos button:not(.ico){width:auto}.tonos [aria-pressed=true]{outline:3px solid var(--choc);outline-offset:2px}.muestra{height:40px;border-radius:12px}
+#cesta{position:relative}#cesta small{position:absolute;top:-4px;right:-4px;background:#d6323f;color:#fff;border-radius:99px;padding:0 6px}
+.bola{position:fixed;z-index:40;width:20px;height:20px;border-radius:50%;background:var(--rosa);pointer-events:none}
+.cuenta{font:700 1.1rem ui-monospace,monospace;margin-top:6px}
 </style>
 </head>
 <body>
@@ -286,5 +306,6 @@ $('confirmarR').onclick=()=>{d=pendiente;clave='';guardar();pintar();$('confirma
 <script src="ui.js"></script>
 <script src="etapas.js"></script>
 <script src="agenda.js"></script>
+<script src="v5.js"></script>
 </body>
 </html>

@@ -8,6 +8,7 @@ function hoja(file,texto){
   b('Cerrar',()=>h.remove());document.body.append(h);
 }
 let partes=[],citas=[];
+window.esWeb=true;
 window.Android={
   compartir(b64,texto){const n=atob(b64),u=new Uint8Array(n.length);for(let i=0;i<n.length;i++)u[i]=n.charCodeAt(i);hoja(new File([u],'rochx.png',{type:'image/png'}),texto)},
   abrirRespaldo(){partes=[];return true},
@@ -23,7 +24,7 @@ addEventListener('load',()=>{
     const futuras=citas.filter(c=>new Date(c.f+'T'+c.h)>new Date());
     if(!futuras.length)return b.textContent='No hay citas próximas';
     const ev=futuras.flatMap(c=>{const ini=new Date(c.f+'T'+c.h),av=new Date(c.f+'T20:00');av.setDate(av.getDate()-1);
-      return['BEGIN:VEVENT',`UID:rochx-${c.f}-${c.h.replace(':','')}@rochx`,'DTSTAMP:'+z(new Date()),'DTSTART:'+z(ini),'DTEND:'+z(new Date(+ini+36e5)),'SUMMARY:'+txt(c.n+' · '+c.t),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+txt(c.n+' · '+c.t),'TRIGGER;VALUE=DATE-TIME:'+z(av),'END:VALARM','END:VEVENT']});
+      return['BEGIN:VEVENT',`UID:rochx-${c.f}-${c.h.replace(':','')}@rochx`,'DTSTAMP:'+z(new Date()),'DTSTART:'+z(ini),'DTEND:'+z(new Date(+ini+36e5)),'SUMMARY:'+txt(c.n+' · '+c.t),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+txt(c.n+' · '+c.t),'TRIGGER;VALUE=DATE-TIME:'+z(av),'END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+txt(c.n),'TRIGGER:PT0M','END:VALARM','END:VEVENT']});
     hoja(new File([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Rochx//ES',...ev,'END:VCALENDAR'].join('\r\n')],'citas-rochx.ics',{type:'text/calendar'}));
   };
   v.append(b);

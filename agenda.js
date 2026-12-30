@@ -46,7 +46,7 @@ function agenda(){
     else if(x.estado==='falto')e.append(el('div','','Faltó'),wa('Avisar que perdió su cita',c,`Hola ${c.nombre}, perdiste tu cita en Rochx Nails Studio del ${dia(x.fecha)} a las ${h12(x.hora)}. Escríbenos para darte un nuevo horario.`));
     else{if(!paso)e.append(wa('Mandar recordatorio',c,`Hola ${c.nombre}, te recordamos tu cita en Rochx Nails Studio el ${dia(x.fecha)} a las ${h12(x.hora)} para ${x.serv}. ¡Te esperamos!`));
       else e.append(btn('Sí asistió',()=>{x.estado='vino';cambio()}),btn('No asistió',()=>{x.estado='falto';cambio()}))}
-    const q=btn('Borrar cita',()=>{if(q.textContent!=='Toca otra vez')return q.textContent='Toca otra vez';d.citas=A().filter(y=>y!==x);cambio()},'link');e.append(q);return e}));
+    const q=btn('Borrar cita',()=>{if(q.textContent!=='Toca otra vez')return q.textContent='Toca otra vez';d.citas=A().filter(y=>y!==x);cambio()},'link');e.append(q);if(!x.estado)e.dataset.t=x.fecha+'T'+x.hora;return e}));
 }
 form.onsubmit=e=>{e.preventDefault();const f=F.fecha.value,h=F.hora.value;
   const nueva=!zona.hidden,nom=F.nom.value.trim();let cid=Number(F.cid.value);
@@ -76,5 +76,6 @@ libre.onsubmit=async e=>{e.preventDefault();const aviso=libre.querySelector('p')
   Android.compartir(cv.toDataURL('image/png').split(',')[1],'Espacios disponibles en Rochx Nails Studio','');
 };
 const render=()=>{velo.hidden=true;if(location.hash==='#agendar')agenda()};
+window.avisos=avisos;
 addEventListener('hashchange',render);addEventListener('popstate',render);avisos();render();
 })();

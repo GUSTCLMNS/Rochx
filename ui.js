@@ -26,7 +26,7 @@ vista('inventario',titulo('Inventario'));
 vista('cuentas',titulo('Cuentas'));
 const firma=el('div','','CLMNS');firma.id='firma';
 const ayuda=el('a','wa','Soporte por WhatsApp');ayuda.href='https://wa.me/18092189547?text=AYUDA';
-vista('config',titulo('Apariencia'),$('tema'),respT,resp,$('archivoR'),titulo('Información'),el('p','','Versión 4.4'),ayuda,firma);
+vista('config',titulo('Apariencia'),$('tema'),respT,resp,$('archivoR'),titulo('Información'),el('p','','Versión 5.0'),ayuda,firma);
 $('tema').style.margin='0';
 function mostrar(){
   const k=location.hash.slice(1),v=$('v-'+k)||$('v-inicio');
