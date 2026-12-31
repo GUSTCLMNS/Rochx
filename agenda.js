@@ -35,6 +35,13 @@ const tarde=h=>h<'07:00'?String(Number(h.slice(0,2))+12)+h.slice(2):h;
 L.guardarH.onclick=()=>libre.querySelector('p').textContent=guardarHorarios()?'Horarios guardados.':MAL;
 v.append(el('h2','','Agendar'),form,el('h2','','Citas'),lista,el('h2','','Espacios disponibles'),libre);
 const avisos=()=>window.Android&&Android.agenda&&Android.agenda(JSON.stringify(A().filter(x=>!x.estado&&de(x.cid)).map(x=>({f:x.fecha,h:x.hora,t:h12(x.hora),n:de(x.cid).nombre}))));
+const aCalendario=x=>{const c=de(x.cid),ini=new Date(x.fecha+'T'+x.hora),titulo=`Cita: ${c.nombre}`;x.cal=1;guardar();
+  if(window.Android&&Android.calendario){Android.calendario(titulo,x.serv,String(+ini));return}
+  const z=d=>d.toISOString().replace(/[-:]|\.\d{3}/g,''),t=s=>s.replace(/[\\;,]/g,'\\$&').replace(/\n/g,' '),av=new Date(x.fecha+'T20:00');av.setDate(av.getDate()-1);
+  const al=q=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t(titulo),q,'END:VALARM'];
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Agenda//ES','BEGIN:VEVENT',`UID:cita-${x.id}-${+ini}@agenda`,'DTSTAMP:'+z(new Date()),'DTSTART:'+z(ini),'DTEND:'+z(new Date(+ini+36e5)),'SUMMARY:'+t(titulo),'DESCRIPTION:'+t(x.serv),...al('TRIGGER;VALUE=DATE-TIME:'+z(av)),...al('TRIGGER:PT0M'),'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const file=new File([ics],`cita-${x.fecha}-${x.hora.replace(':','')}.ics`,{type:'text/calendar'});
+  if(window.hoja)hoja(file);else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click()}};
 const cambio=()=>{guardar();avisos();agenda()};
 function agenda(){
   const sel=F.cid.value;F.cid.replaceChildren(...d.c.map(c=>new Option(c.nombre,c.id)));if(sel)F.cid.value=sel;
@@ -46,7 +53,7 @@ function agenda(){
     else if(x.estado==='falto')e.append(el('div','','Faltó'),wa('Avisar que perdió su cita',c,`Hola ${c.nombre}, perdiste tu cita en Rochx Nails Studio del ${dia(x.fecha)} a las ${h12(x.hora)}. Escríbenos para darte un nuevo horario.`));
     else{if(!paso)e.append(wa('Mandar recordatorio',c,`Hola ${c.nombre}, te recordamos tu cita en Rochx Nails Studio el ${dia(x.fecha)} a las ${h12(x.hora)} para ${x.serv}. ¡Te esperamos!`));
       else e.append(btn('Sí asistió',()=>{x.estado='vino';cambio()}),btn('No asistió',()=>{x.estado='falto';cambio()}))}
-    const q=btn('Borrar cita',()=>{if(q.textContent!=='Toca otra vez')return q.textContent='Toca otra vez';d.citas=A().filter(y=>y!==x);cambio()},'link');e.append(q);if(!x.estado)e.dataset.t=x.fecha+'T'+x.hora;return e}));
+    const q=btn('Borrar cita',()=>{if(q.textContent!=='Toca otra vez')return q.textContent='Toca otra vez';d.citas=A().filter(y=>y!==x);cambio()},'link');if(!x.estado&&!paso)e.append(btn(x.cal?'Volver a añadir al calendario':'Añadir al calendario',()=>{aCalendario(x);agenda()}));e.append(q);if(!x.estado)e.dataset.t=x.fecha+'T'+x.hora;return e}));
 }
 form.onsubmit=e=>{e.preventDefault();const f=F.fecha.value,h=F.hora.value;
   const nueva=!zona.hidden,nom=F.nom.value.trim();let cid=Number(F.cid.value);
@@ -58,7 +65,7 @@ form.onsubmit=e=>{e.preventDefault();const f=F.fecha.value,h=F.hora.value;
     const ya=d.c.find(c=>c.nombre.toLowerCase()===nom.toLowerCase()&&c.tel===tel);
     cid=ya?ya.id:Date.now();if(!ya)d.c.push({id:cid,nombre:nom,tel,n:0});
   }
-  A().push({id:Date.now()+1,cid,fecha:f,hora:h,serv:F.serv.value.trim(),estado:''});msg.textContent='Cita guardada.';F.serv.value=F.hora.value=F.nom.value=F.cel.value='';modo(false);guardar();pintar();cambio();F.cid.value=cid};
+  A().push({id:Date.now()+1,cid,fecha:f,hora:h,serv:F.serv.value.trim(),estado:''});msg.textContent='Cita guardada.';F.serv.value=F.hora.value=F.nom.value=F.cel.value='';modo(false);guardar();pintar();cambio();F.cid.value=cid;aCalendario(A()[A().length-1]);agenda()};
 libre.onsubmit=async e=>{e.preventDefault();const aviso=libre.querySelector('p');
   if(!guardarHorarios())return aviso.textContent=MAL;
   if(!DIAS.some(n=>horario(n)))return aviso.textContent='Pon al menos un día con horarios.';
