@@ -24,7 +24,8 @@ libre.innerHTML='<b>Horarios de cada día (separa con comas; vacío = cerrado)</
 const L=libre.elements,DIAS=[1,2,3,4,5,6];
 const limpiar=t=>t.split(',').map(h=>h.trim()).filter(Boolean).map(h=>tarde(h.padStart(5,'0'))).sort();
 const valida=h=>/^([01]\d|2[0-3]):[0-5]\d$/.test(h);
-const horario=n=>(d.horarios||{})[n]??(d.horas||'09:00, 11:00, 13:00, 15:00, 17:00');
+const VIEJO='09:00, 11:00, 13:00, 15:00, 17:00',FIJO='09:00, 11:00, 14:00, 16:00, 18:00';
+const horario=n=>{const h=(d.horarios||{})[n]??d.horas;return h===undefined||h===null||h===VIEJO||(h===''&&!d.horarios)?FIJO:h};
 const guardarHorarios=()=>{const o={};for(const n of DIAS){const l=L['h'+n].value.split(',').filter(t=>t.trim()).map(de12);if(!l.every(valida))return false;o[n]=l.sort().join(', ')}d.horarios=o;guardar();return true};
 const MAL='Escribe las horas así: 9, 11, 1, 3:30.';
 const regla=n=>n>12?n:(n===12||n<=7)?(n%12)+12:n;
@@ -74,11 +75,15 @@ libre.onsubmit=async e=>{e.preventDefault();const aviso=libre.querySelector('p')
   const lg=$('logo');g.drawImage(lg,190,90,700,700*lg.naturalHeight/lg.naturalWidth);g.textAlign='center';g.fillStyle='#17130F';g.font='italic 500 58px "Playfair Display",serif';g.fillText('Espacios disponibles',540,380);
   const x=new Date((L.desde.value||hoy())+'T12:00');let y=480,n=0;
   while(n<6){const f=x.toLocaleDateString('sv'),horas=x.getDay()?limpiar(horario(x.getDay())):[];if(horas.length){
-      const ocu=A().filter(c=>c.fecha===f&&c.estado!=='falto').map(c=>c.hora);
-      const lib=horas.filter((h,i)=>!ocu.some(o=>o>=h&&o<(horas[i+1]||'24'))&&new Date(f+'T'+h)>new Date());
-      g.fillStyle='#8F6B25';g.font='600 40px Montserrat,sans-serif';g.fillText(dia(f),540,y);g.fillStyle='#17130F';g.font='500 32px Montserrat,sans-serif';
-      const t=lib.map(h12);if(!t.length)g.fillText('Sin espacios',540,y+60);for(let i=0;i<t.length;i+=3)g.fillText(t.slice(i,i+3).join('   ·   '),540,y+60+i/3*46,900);
-      y+=120+Math.max(1,Math.ceil(t.length/3))*46;n++}x.setDate(x.getDate()+1);if(y>1700)break}
+      const tomadas=new Set();
+      A().filter(c=>c.fecha===f&&c.estado!=='falto'&&de(c.cid)).forEach(c=>{const libre_=(h,i)=>!tomadas.has(i);
+        let i=horas.findIndex((h,i)=>h===c.hora&&libre_(h,i));if(i<0)i=horas.findIndex((h,i)=>h.slice(0,2)===c.hora.slice(0,2)&&libre_(h,i));if(i>=0)tomadas.add(i)});
+      const ver=horas.map((h,i)=>[h,tomadas.has(i)]).filter(([h,o])=>o||new Date(f+'T'+h)>new Date());
+      g.fillStyle='#8F6B25';g.font='600 40px Montserrat,sans-serif';g.fillText(dia(f),540,y);g.font='500 32px Montserrat,sans-serif';
+      if(!ver.length){g.fillStyle='#17130F';g.fillText('Sin espacios',540,y+60)}
+      ver.forEach(([h,o],i)=>{const s=h12(h),px=270+(i%3)*270,py=y+60+Math.floor(i/3)*46;g.fillStyle=o?'#d6323f':'#17130F';g.fillText(s,px,py);
+        if(o){const m=g.measureText(s).width/2+6;g.beginPath();g.moveTo(px-m,py-11);g.lineTo(px+m,py-11);g.strokeStyle='#d6323f';g.lineWidth=5;g.stroke()}});
+      y+=120+Math.max(1,Math.ceil(ver.length/3))*46;n++}x.setDate(x.getDate()+1);if(y>1700)break}
   if(!window.Android)return aviso.textContent='Solo disponible en la app.';
   Android.compartir(cv.toDataURL('image/png').split(',')[1],'Espacios disponibles en Rochx Nails Studio','');
 };
